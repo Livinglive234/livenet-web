@@ -220,3 +220,12 @@ To retire the old signup flow:
 2. Then copy the updated `livenet-lock-default-flows.yaml` into the blueprints folder. Anyone opening the old `default-enrollment-flow` address (an old email, a bookmark) now sees "This signup link is out of date. Go to auth.livenet.host and choose Sign up there."
 
 The new flow shares stages with the old one, so locking the old flow doesn't affect it.
+
+## Terms and Privacy links on the sign-in pages
+
+The site has its own Terms of Service (`/terms/`) and Privacy Policy (`/privacy/`), linked from every page's footer. Authentik's pages need the same links, and they are a system-wide setting, not a brand one: **Admin > System > Settings > Footer links**. Add:
+
+- Terms of Service: `https://livenet.host/terms/`
+- Privacy Policy: `https://livenet.host/privacy/`
+
+They then show in the footer of every Authentik flow (sign-in, signup, recovery). The signup form also has a required tickbox confirming the person is 13 or older and agrees to both (see the signup section above). Accounts are for people 13 and older; owning a hosted server needs 18+, and 13 to 17-year-olds can only be subusers.
