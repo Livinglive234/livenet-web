@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>L1ne Privacy Policy</title>
+  <meta name="description" content="How the L1ne apps and l1ne.livenet.host handle your data: they collect none.">
+  <link rel="canonical" href="https://l1ne.livenet.host/privacy/">
+  <link rel="icon" type="image/png" href="/l1ne-site/icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/l1ne-site/l1ne.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><img src="/l1ne-site/icon.png" alt="" width="64" height="64">L<span>1</span>ne</a>
+      <nav>
+        <a href="/#features">Features</a>
+        <a href="/#download">Download</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/Livinglive234/l1ne" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap page-title">
+      <h1>L1ne Privacy Policy</h1>
+      <p class="lead">Last updated 30 November 2026.</p>
+    </div>
+    <section>
+      <div class="wrap post">
+        <p>This policy covers the L1ne apps for iPhone and Android and this website, l1ne.livenet.host. L1ne is made by Livinglive234. The LiveNet website at livenet.host has <a href="https://livenet.host/privacy/">its own policy</a>.</p>
+
+        <h2>The short version</h2>
+        <p>L1ne has no account of its own, no analytics, no advertising, no crash reporting and no third-party servers. It talks only to the servers you add. We do not collect your personal information.</p>
+
+        <h2>What stays on your phone</h2>
+        <ul>
+          <li>Your accounts: server, username and SIP password. Passwords are kept in the iOS Keychain or the Android Keystore, never in plain files.</li>
+          <li>Your call history, text messages and settings.</li>
+          <li>Contacts that you import into L1ne. L1ne never reads your phone's own address book.</li>
+        </ul>
+
+        <h2>What L1ne sends, and to whom</h2>
+        <p>Only to the servers you set up yourself: your phone system or SIP provider for calls, texts, voicemail and presence, and any contact server (such as CardDAV or LDAP) you add. Whoever runs those servers can see the information they handle, such as who you call and who calls you, and their own policies apply. We never see it. L1ne can protect calls with encryption (SRTP, DTLS-SRTP or ZRTP) when your phone system supports it, and the call screen shows whether a call is encrypted.</p>
+
+        <h2>Permissions</h2>
+        <ul>
+          <li><strong>Microphone</strong>, to make calls.</li>
+          <li><strong>Camera</strong>, only if you choose to scan a setup QR code.</li>
+          <li><strong>Notifications</strong>, to show incoming calls and messages.</li>
+          <li><strong>Bluetooth</strong>, to route call audio to headsets and car kits.</li>
+        </ul>
+        <p>L1ne does not ask to read your contacts.</p>
+
+        <h2>Push notifications (not available yet)</h2>
+        <p>Waking an iPhone for a call while L1ne is closed needs an Apple push notification, and Android can use push too. This is built and being tested but is not switched on yet, and it is off by default. When you do turn it on for an account, a small push relay run by the L1ne project is involved. It stores only a push ID, your device's push token, a hash of a webhook secret, and the dates it was created and last used. It never stores SIP accounts, passwords, PBX addresses, extensions, phone numbers, names, contacts or call history, and the push itself carries only a call ID. The relay keeps no request logs and no IP addresses. Tokens that Apple or Google report as invalid are deleted at once, devices not seen for about 60 days are purged, and "Remove this device" in the app deletes the record immediately. Apple and Google, or your own push distributor on Android, deliver the push and see the token and call ID. The relay's code is open source and you can run your own. We will update this policy before push goes live.</p>
+
+        <h2>This website</h2>
+        <p>l1ne.livenet.host sets no cookies and runs no analytics or ad trackers. It is served by Cloudflare, which processes ordinary connection data, such as your IP address, in order to deliver the page and keep it secure. Links to GitHub and other sites are covered by those sites' policies.</p>
+
+        <h2>Children</h2>
+        <p>L1ne has no accounts and collects no personal information from anyone, children included.</p>
+
+        <h2>Changes</h2>
+        <p>If this policy changes we will update the date above. Because the app collects nothing, we expect changes to be rare, and push is the one we already know about.</p>
+
+        <h2>Contact</h2>
+        <p>Questions about privacy: <a href="mailto:livinglive234@gmail.com">livinglive234@gmail.com</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 LiveNet. L1ne is made by Livinglive234.</span>
+      <div class="links">
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/Livinglive234/l1ne" rel="noopener">GitHub</a>
+        <a href="https://livenet.host/">livenet.host</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

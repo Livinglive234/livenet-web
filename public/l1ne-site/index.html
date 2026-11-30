@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>L1ne — a privacy-minded SIP softphone</title>
+  <meta name="description" content="L1ne is a privacy-minded SIP softphone for iPhone and Android. No account, no cloud, no analytics. Sign in to your own phone system.">
+  <link rel="canonical" href="https://l1ne.livenet.host/">
+  <link rel="icon" type="image/png" href="/l1ne-site/icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/l1ne-site/l1ne.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/"><img src="/l1ne-site/icon.png" alt="" width="64" height="64">L<span>1</span>ne</a>
+      <nav>
+        <a href="/#features">Features</a>
+        <a href="/#download">Download</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/Livinglive234/l1ne" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <img class="app-icon" src="/l1ne-site/icon.png" alt="The L1ne app icon" width="256" height="256">
+      <span class="badge">Beta</span>
+      <h1>A phone app for <em>your own</em> phone system.</h1>
+      <p>L1ne is a privacy-minded SIP softphone for iPhone and Android. Sign in to your FreePBX, Asterisk, Kamailio, 3CX (in SIP mode) or hosted SIP account to make and receive calls, send texts and keep a call history. No account with us, no cloud service, no analytics, no ads.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#download">Download the beta</a>
+        <a class="btn btn-ghost" href="https://github.com/Livinglive234/l1ne" rel="noopener">View the source</a>
+      </div>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="lead">Built on PJSIP, with SwiftUI on iPhone and Jetpack Compose on Android. The two apps look and behave the same.</p>
+        <div class="grid">
+          <div class="card"><span class="tag">Privacy</span><h3>Your phone system, your data</h3><p>L1ne only talks to the server you sign in to. Your login stays on your phone, in the iOS Keychain or the Android Keystore.</p></div>
+          <div class="card"><span class="tag">Contacts</span><h3>Its own address book</h3><p>It never reads the contacts on your phone. Contacts come from vCard files, CardDAV, LDAP or your PBX, set up by you, and only entries with a SIP address are kept.</p></div>
+          <div class="card"><span class="tag">Calls</span><h3>The controls you expect</h3><p>Several accounts, hold, mute, speaker, Bluetooth and headsets, keypad tones, transfer, conference calls, call waiting, voicemail and call recording.</p></div>
+          <div class="card"><span class="tag">Encryption</span><h3>Shows what protects a call</h3><p>TLS, SRTP, DTLS-SRTP and ZRTP, and the call screen tells you whether the call is encrypted.</p></div>
+          <div class="card"><span class="tag">Texts</span><h3>Messages over SIP</h3><p>Send and receive text messages through your PBX, if it is set up to route them.</p></div>
+          <div class="card"><span class="tag">Phones</span><h3>Old and cheap phones too</h3><p>iOS 15 or newer, and Android 8 or newer, including 32-bit Android phones.</p></div>
+          <div class="card"><span class="tag">Setup</span><h3>Easy to sign in</h3><p>Type three details, scan a QR code, or open a setup link. Linphone-style configuration files work too.</p></div>
+          <div class="card"><span class="tag">Native feel</span><h3>Like any other call</h3><p>CallKit on iPhone, so calls show up in the Phone app's Recents. The system call screen on Android. Light and dark mode and large text.</p></div>
+          <div class="card"><span class="tag">Resilient</span><h3>Quiet redial</h3><p>If a call fails right after your phone switches from Wi-Fi to mobile, L1ne retries once without bothering you.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="lead">L1ne is in beta: early but usable, and tested against a real FreePBX server. Builds are on GitHub.</p>
+        <div class="grid">
+          <div class="card">
+            <span class="tag">Android 8 or newer</span>
+            <h3>APK</h3>
+            <p>Pick one file from the latest release: <b>arm64-v8a</b> for almost any phone from the last several years, <b>armeabi-v7a</b> for older or budget phones with a 32-bit system, or <b>universal</b> if you are not sure. Each new release installs over the last one and keeps your accounts. You need to allow installs from your browser or file manager the first time.</p>
+          </div>
+          <div class="card">
+            <span class="tag">iOS 15 or newer</span>
+            <h3>iPhone</h3>
+            <p>L1ne is not on the App Store yet. The release has an <b>unsigned</b> .ipa that you sign with your own Apple ID using a sideloading tool, or you can build it from source.</p>
+          </div>
+        </div>
+        <div class="btn-row mt">
+          <a class="btn btn-primary" href="https://github.com/Livinglive234/l1ne/releases" rel="noopener">Latest release on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/Livinglive234/l1ne#building-from-source" rel="noopener">Build from source</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Getting started</h2>
+        <ol class="steps">
+          <li>Ask your phone-system administrator for a server name, an extension or username and its SIP password, or for a QR code or setup link.</li>
+          <li>Open L1ne and pick the matching option on the welcome screen.</li>
+          <li>L1ne checks the login right away and tells you in plain words if something is wrong: a wrong password, an unknown extension or an unreachable server.</li>
+        </ol>
+        <p class="note">The password is the SIP password for the extension, not a web login. You can add more accounts later.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Honest status</h2>
+        <p class="lead">It is a beta, so here is what to expect.</p>
+        <ul class="steps">
+          <li><b>Calls while the app is closed.</b> On Android, calls arrive while L1ne is open or running in the background. On iPhone, waking the phone for a call while the app is closed needs push notifications, which are designed but not built yet. Until then, calls arrive while the app is open.</li>
+          <li><b>Video calls</b> are the next big piece of work.</li>
+          <li><b>Real-world testing.</b> It has been tried on a current iPhone and Samsung Galaxy, but iOS 15 and 16 and 32-bit Android phones have not been tried on real hardware yet. Reports are welcome on GitHub.</li>
+        </ul>
+        <p class="note">The full list of what is next is in the <a href="https://github.com/Livinglive234/l1ne/blob/main/docs/ROADMAP.md" rel="noopener">roadmap</a>.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Open source</h2>
+        <p class="lead">L1ne's own source code is MIT licensed. A built copy of the app also contains PJSIP, which is GPL, so builds are distributed under the GPL and the complete source for each one is the repository at its release tag. Read <a href="https://github.com/Livinglive234/l1ne/blob/main/LICENSING.md" rel="noopener">LICENSING.md</a> for the details.</p>
+        <p class="note">L1ne is not affiliated with Linphone, Teluu (PJSIP) or any phone-system vendor.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 LiveNet. L1ne is made by Livinglive234.</span>
+      <div class="links">
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/Livinglive234/l1ne" rel="noopener">GitHub</a>
+        <a href="https://livenet.host/">livenet.host</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

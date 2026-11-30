@@ -12,8 +12,10 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    // Only /api/*, /admin, /blog, /auth/*, /account, /account/* and /beta run the Worker. Everything else is served straight from public/.
-    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/blog", "/blog/*", "/auth/*", "/account", "/account/*", "/beta", "/beta/"]
+    // The Worker runs for every page so it can serve l1ne.livenet.host (the L1ne product site, public/l1ne-site/) from the
+    // same deployment. On livenet.host it just passes pages through to the static files. The shared stylesheet, images and
+    // the L1ne folder are served straight from public/ and skip the Worker.
+    "run_worker_first": ["/*", "!/css/*", "!/img/*", "!/l1ne-site/*"]
   },
 
   // Sign in with LiveNet (Authentik). The client ID, client secret and SESSION_SECRET are Worker secrets.

@@ -28,7 +28,7 @@ npx wrangler dev
 1. Push this repo to GitHub.
 2. Cloudflare dashboard → Workers & Pages → Create application → import the repo.
 3. Project name: `livenet` (must match `name` in `wrangler.jsonc`). Build command: empty. Deploy command: `npx wrangler deploy`.
-4. Add `livenet.host` and `livenet.beer` as custom domains under the Worker's Settings → Domains & Routes.
+4. Add `livenet.host`, `livenet.beer` and `l1ne.livenet.host` as custom domains under the Worker's Settings → Domains & Routes.
 5. For the form: create a KV namespace, add it to `wrangler.jsonc` as `BETA_REQUESTS`, and push. Optionally add a `DISCORD_WEBHOOK` secret under Settings → Variables and Secrets.
 
 Every push to `main` deploys automatically. The default `workers.dev` address is turned off.

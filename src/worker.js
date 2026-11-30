@@ -104,9 +104,32 @@ async function handleBeta(request, env) {
   return json({ ok: true });
 }
 
+// The L1ne product site lives at l1ne.livenet.host. Its pages are in public/l1ne-site/ and are
+// served for that hostname only; the shared stylesheet and images are used as they are.
+const L1NE_HOST = "l1ne.livenet.host";
+const SHARED_ASSETS = ["/css/", "/img/", "/l1ne-site/"];
+
+async function serveL1ne(request, env) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+  if (SHARED_ASSETS.some((prefix) => url.pathname.startsWith(prefix))) return env.ASSETS.fetch(request);
+
+  // Only the site's own two pages. Everything else (including the rest of livenet.host) is a 404 here.
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path === "/privacy" && url.pathname !== "/privacy/") return Response.redirect(new URL("/privacy/", url), 301);
+  const page = path === "" ? "/l1ne-site/" : path === "/privacy" ? "/l1ne-site/privacy/" : null;
+  if (!page) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+
+  const target = new URL(request.url);
+  target.pathname = page;
+  return env.ASSETS.fetch(new Request(target, request));
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const { pathname, hostname } = new URL(request.url);
+
+    if (hostname === L1NE_HOST) return serveL1ne(request, env);
 
     if (pathname === "/api/beta") {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
