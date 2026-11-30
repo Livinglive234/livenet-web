@@ -41,7 +41,7 @@
         <h2>What it does</h2>
         <p class="lead">Built on PJSIP, with SwiftUI on iPhone and Jetpack Compose on Android. The two apps look and behave the same.</p>
         <div class="grid">
-          <div class="card"><span class="tag">Privacy</span><h3>Your phone system, your data</h3><p>L1ne only talks to the server you sign in to (and the push relay, if you switch push on). Your login stays on your phone, in the iOS Keychain or the Android Keystore.</p></div>
+          <div class="card"><span class="tag">Privacy</span><h3>Your phone system, your data</h3><p>L1ne only talks to the server you sign in to (and the push relay, while push is on). Your login stays on your phone, in the iOS Keychain or the Android Keystore.</p></div>
           <div class="card"><span class="tag">Contacts</span><h3>Its own address book</h3><p>It never reads the contacts on your phone. Contacts come from vCard files, CardDAV, LDAP or your PBX, set up by you, and only entries with a SIP address are kept.</p></div>
           <div class="card"><span class="tag">Calls</span><h3>The controls you expect</h3><p>Several accounts, hold, mute, speaker, Bluetooth and headsets, keypad tones, transfer, conference calls, call waiting, voicemail and call recording.</p></div>
           <div class="card"><span class="tag">Encryption</span><h3>Shows what protects a call</h3><p>TLS, SRTP, DTLS-SRTP and ZRTP, and the call screen tells you whether the call is encrypted.</p></div>
@@ -93,7 +93,7 @@
     <section id="push">
       <div class="wrap">
         <h2>Push: waking a sleeping phone</h2>
-        <p class="lead">New, and in testing. Push lets a call wake your phone so L1ne does not have to run all the time. It is off by default and you switch it on per account.</p>
+        <p class="lead">New, and in testing. Push lets a call wake your phone so L1ne does not have to run all the time. It is on by default for a new account, as one switch, "Wake this phone for calls", and you can turn it off at any time.</p>
         <ol class="steps">
           <li>A call comes in for your extension while your phone is asleep.</li>
           <li>Your phone system (or your own proxy) sends one request to the L1ne push relay. It carries no caller, no number and no server name.</li>
@@ -101,7 +101,7 @@
           <li>L1ne starts, signs in to your phone system again, and the call rings like any other. The phone system holds the call for a few seconds while this happens.</li>
         </ol>
         <div class="grid">
-          <div class="card"><span class="tag">Easy setup</span><h3>One key per phone system</h3><p>The phone-system owner picks one long random key. Each phone works out its own wake-up address and secret from that key and its extension number, and the PBX does the same arithmetic in one generic hook, so nothing is set up per extension. The relay never sees the key or any extension number, only the values worked out from them. Per-extension webhooks and your own proxy still work.</p></div>
+          <div class="card"><span class="tag">Easy setup</span><h3>One switch, one optional key</h3><p>Push is a single switch per account. The phone-system owner can pick one long random key for the whole PBX, and it can arrive with the setup link or QR code, so scanning your PBX's setup code gets push working without typing anything. The key is kept in the phone's secure storage and is never sent to the relay. Each phone works out its own wake-up address and secret from the key and its extension number, and the PBX does the same arithmetic in one generic hook. If an account was added another way, you can paste the key once, or have no key, and the app shows an address and secret for the PBX owner to copy into a hook by hand. The relay never sees the key or any extension number, only the values worked out from them.</p></div>
           <div class="card"><span class="tag">Android</span><h3>UnifiedPush, no Google code</h3><p>The main Android download uses UnifiedPush, so it works on phones without Google services. You need a UnifiedPush app such as ntfy. A separate Google edition also supports Google's push; it is built, and its first real end-to-end test is still to come.</p></div>
           <div class="card"><span class="tag">iPhone</span><h3>Coming</h3><p>The iPhone side uses Apple's VoIP push. It is built and goes live once the Apple developer account is in place.</p></div>
         </div>
@@ -122,7 +122,7 @@
         <h2>Honest status</h2>
         <p class="lead">It is a beta, so here is what to expect.</p>
         <ul class="steps">
-          <li><b>Calls while the app is closed.</b> Push is new and still in testing (see below). Without it, calls arrive only while L1ne is running, and Android can keep it running with a small notification. On iPhone, push is coming and needs an Apple developer account first, so for now calls arrive while the app is open.</li>
+          <li><b>Calls while the app is closed.</b> Push is new and still in testing (see below). With push off, calls arrive only while L1ne is running, and Android can keep it running with a small notification. On iPhone, push is coming and needs an Apple developer account first, so for now calls arrive while the app is open.</li>
           <li><b>Video calls</b> are the next big piece of work.</li>
           <li><b>Real-world testing.</b> It has been tried on a current iPhone and Samsung Galaxy, but iOS 15 and 16 and 32-bit Android phones have not been tried on real hardware yet. Reports are welcome on GitHub.</li>
         </ul>
