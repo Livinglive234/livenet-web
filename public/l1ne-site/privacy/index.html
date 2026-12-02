@@ -83,15 +83,15 @@
           <li>The day the record was created and the day it was last used (the day only, no time).</li>
         </ul>
         <h3>What it never stores</h3>
-        <p>SIP logins, server addresses, extensions, phone numbers, names, contacts, call history or IP addresses. It keeps no request logs. The one exception is the web server's error log, described under "Where it runs".</p>
+        <p>SIP logins, server addresses, extensions, phone numbers, names, contacts, call history or IP addresses. It keeps no request logs.</p>
         <h3>What a wake-up contains</h3>
         <p>A random ID and the type of event: call, message, voicemail or missed call. No caller, sender, text or number. If your phone system uses push keys, each extension has its own key worked out from a master key that never leaves the phone system, and the relay never sees any key or extension number.</p>
         <h3>When the record is deleted</h3>
         <p>When you turn push off for the account or remove the account; when Apple, Google or your UnifiedPush server reports that the token no longer works; otherwise 60 days after it was last used. Every wake-up counts as use. After you uninstall L1ne, Apple and Google report the token as gone the next time a wake-up is sent, though Apple can take a few days to do so. A UnifiedPush server may keep accepting wake-ups after the app is gone, in which case the record lasts until 60 days after the last one.</p>
         <h3>Where it runs</h3>
         <p>The relay's address is not routed through a content delivery network or proxy, so no third party sits between your phone system, the relay and the push service.</p>
-        <p>The relay is run by Livinglive234 on a virtual machine from Oracle Cloud Infrastructure in Phoenix, Arizona, USA. Oracle hosts the server; its standard monitoring collects server performance metrics, not the relay's data. The relay itself keeps no request log: it records only the type of each event (for example "wake" or "gone") and when it happened, never an address, ID or token. The web server in front of it keeps no access log.</p>
-        <p>The web server does keep an error log, which records only requests that fail. A failed request's entry can include the IP address it came from and a request path containing a push ID. The error log is deleted automatically after about 14 days. The relay's database is not backed up, so a deleted record is gone for good.</p>
+        <p>The relay is run by Livinglive234 on a virtual machine from Oracle Cloud Infrastructure in Phoenix, Arizona, USA. Oracle hosts the server; its standard monitoring collects server performance metrics, not the relay's data. The relay itself keeps no request log: it records only the type of each event (for example "wake" or "gone") and when it happened, never an address, ID or token, and that log is capped at a few megabytes, with the oldest lines discarded. The web server in front of the relay keeps no access log and no error log for it.</p>
+        <p>The relay's database is not backed up, by design, so a deleted record is gone for good.</p>
 
         <h2>Third parties in the push path</h2>
         <ul>
