@@ -37,7 +37,6 @@
 
         <h2>Who runs L1ne</h2>
         <p>L1ne is made and run by Livinglive234 (LiveNet). Contact: <a href="mailto:livinglive234@gmail.com">livinglive234@gmail.com</a>.</p>
-        <p class="todo">TO CONFIRM: the name or entity to show as the operator, and the contact address to use.</p>
 
         <h2>In short</h2>
         <ul>
@@ -91,7 +90,8 @@
         <p>When you turn push off for the account, when you remove the account, when Apple or Google report the token no longer works, or after 60 days unused.</p>
         <h3>Where it runs</h3>
         <p>The relay's address is not routed through a content delivery network or proxy, so no third party sits between your phone system, the relay and the push service.</p>
-        <p class="todo">TO CONFIRM: the server provider and its location; whether the web server's access log is off and what its error log can contain (it can hold IP addresses); whether the relay's database is backed up, and if so where and for how long.</p>
+        <p>The relay is run by Livinglive234 on a virtual machine from Oracle Cloud Infrastructure in Phoenix, Arizona, USA. Oracle provides the hardware and network and does not have access to the relay's data as part of the service. The web server in front of the relay keeps no access log.</p>
+        <p class="todo">TO CONFIRM: what the web server's error log can contain (it can hold IP addresses) and how long it is kept; whether the relay's database is backed up.</p>
 
         <h2>Third parties in the push path</h2>
         <ul>
@@ -102,8 +102,7 @@
         <p>These services see that a push was sent to a device token and the random ID and event type inside it. They never see call or message content, because none is sent.</p>
 
         <h2>This website</h2>
-        <p>l1ne.livenet.host sets no cookies and runs no scripts. It is served through Cloudflare, which processes connection data, such as IP addresses, to deliver the page and protect it.</p>
-        <p class="todo">TO CONFIRM: whether Cloudflare Web Analytics or any other analytics is switched on for the site in the Cloudflare dashboard.</p>
+        <p>l1ne.livenet.host sets no cookies and runs no scripts. It is served through Cloudflare, which processes connection data, such as IP addresses, to deliver the page and protect it. We have not switched on any analytics.</p>
 
         <h2>Your rights</h2>
         <p>Because L1ne keeps your data on your phone, you can see, change and delete it in the app at any time.</p>
