@@ -27,53 +27,94 @@
   <main>
     <div class="wrap page-title">
       <h1>L1ne Privacy Policy</h1>
-      <p class="lead">Last updated 30 November 2026.</p>
+      <p class="lead">Last updated 2 December 2026. Applies to L1ne 0.1.0 beta 29 and later.</p>
     </div>
     <section>
       <div class="wrap post">
-        <p>This policy covers the L1ne apps for iPhone and Android and this website, l1ne.livenet.host. L1ne is made by Livinglive234. The LiveNet website at livenet.host has <a href="https://livenet.host/privacy/">its own policy</a>.</p>
+        <p class="todo">DRAFT, NOT PUBLISHED. Lines starting "TO CONFIRM" need an answer before this page goes live.</p>
 
-        <h2>The short version</h2>
-        <p>L1ne has no account of its own, no analytics, no advertising, no crash reporting and no third-party servers. It talks only to the servers you add and, if you use push, the L1ne push relay described below. We do not collect your personal information.</p>
+        <p>This policy covers the L1ne app for iPhone and Android, the L1ne push relay at push.l1ne.livenet.host, and this website. It describes what they actually do, and nothing more.</p>
 
-        <h2>What stays on your phone</h2>
+        <h2>Who runs L1ne</h2>
+        <p>L1ne is made and run by Livinglive234 (LiveNet). Contact: <a href="mailto:livinglive234@gmail.com">livinglive234@gmail.com</a>.</p>
+        <p class="todo">TO CONFIRM: the name or entity to show as the operator, and the contact address to use.</p>
+
+        <h2>In short</h2>
         <ul>
-          <li>Your accounts: server, username and SIP password. Passwords are kept in the iOS Keychain or the Android Keystore, never in plain files.</li>
-          <li>Your call history, text messages and settings.</li>
-          <li>Contacts that you import into L1ne. L1ne never reads your phone's own address book.</li>
+          <li>L1ne has no account of its own, no analytics, no advertising, no crash reporting and no tracking. Its iOS privacy manifest declares no tracking and no collected data types.</li>
+          <li>The app talks only to servers you add yourself.</li>
+          <li>If you switch push on for an account, a small relay keeps a few technical details so it can wake your phone. It never stores who you are or who you talk to.</li>
         </ul>
 
-        <h2>What L1ne sends, and to whom</h2>
-        <p>Only to the servers you set up yourself (and, if you use push, the push relay below): your phone system or SIP provider for calls, texts, voicemail and presence, and any contact server (such as CardDAV or LDAP) you add. Whoever runs those servers can see the information they handle, such as who you call and who calls you, and their own policies apply. We never see it. L1ne can protect calls with encryption (SRTP, DTLS-SRTP or ZRTP) when your phone system supports it, and the call screen shows whether a call is encrypted.</p>
+        <h2>The app</h2>
+        <h3>Who it talks to</h3>
+        <p>Only the servers you add: your phone system (PBX) or SIP provider, any STUN or TURN server you configure, and any address you enter for contacts or setup (CardDAV, LDAP, a vCard link or a setup link). The people who run those servers can see what passes through them, such as who you call and who calls you, under their own policies. We do not see it.</p>
 
-        <h2>Permissions</h2>
+        <h3>What stays on your phone</h3>
         <ul>
-          <li><strong>Microphone</strong>, to make calls.</li>
-          <li><strong>Camera</strong>, only if you choose to scan a setup QR code.</li>
-          <li><strong>Notifications</strong>, to show incoming calls and messages.</li>
-          <li><strong>Bluetooth</strong>, to route call audio to headsets and car kits.</li>
+          <li>Your accounts and settings. SIP passwords, push secrets and phone-system push keys are kept in the iOS Keychain or the Android Keystore.</li>
+          <li>L1ne's own address book. It never reads the contacts on your phone and does not ask for the contacts permission.</li>
+          <li>Your call history, text messages, call recordings and the SIP log.</li>
         </ul>
-        <p>L1ne does not ask to read your contacts.</p>
+        <p>This data stays on the phone and is not sent to us. Android backups are switched off for L1ne, so it is not copied into Android backups.</p>
 
-        <h2>Push notifications</h2>
-        <p>Push wakes a sleeping phone for an incoming call, a chat message, new voicemail or a missed call. It is new: waking an Android phone for a call or a chat message has been tested on a real phone with a real PBX, and the rest is still being tried. Push is available in the app by default, with an app-wide switch in Settings. Each account starts with push off, and a setup code from your phone system or the account's own settings switches it on. An account wakes for calls only when both the app-wide switch and its own switch are on, and turning the app-wide switch off removes every account from the relay at once. With push off, calls arrive only while L1ne is running. While push is on for an account, a push relay run by the L1ne project (push.l1ne.livenet.host) is involved.</p>
-        <p><strong>What the relay stores, per device:</strong> a push ID, the device's push token (or UnifiedPush address), the platform, a hash of the wake-up secret, the day the record was created and the day it was last used. On iPhone, it also stores the phone's ordinary notification token, which is sent after you allow notifications. That is all. If your phone system uses push keys, the key for your extension, which can arrive with the setup link or QR code and turns push on for that account, is worked out by a one-way hash from a master key that never leaves the phone system. Your phone keeps its key in its secure storage and never sends it to the relay, and it can work out only its own wake-up address and secret, not another extension's. The relay sees only the wake-up address and secret that your phone and your phone system each work out, never any key or extension number.</p>
-        <p><strong>What it never stores:</strong> SIP accounts or passwords, PBX addresses, extensions, phone numbers, names, contacts, call history, IP addresses or request logs. The relay writes no access log, and neither does the server in front of it. It records only event names, never an ID, token or address. The relay's address is not behind a CDN or proxy, so no third party sits in the middle of the wake-up traffic.</p>
-        <p><strong>What a wake-up contains:</strong> a random ID and one word for what happened (call, message, voicemail or missed), and nothing else. The request that starts it carries no sender, text, number or server name. Apple, Google or your UnifiedPush server see that a push was sent to a device token, with that ID and word inside. They never see call information, a sender or message text, because none is sent. On Android, L1ne wakes, signs in to your phone system and receives the real message or voicemail notice over SIP, then shows a notification on the phone itself. On iPhone, messages, voicemail and missed calls arrive as ordinary alerts with fixed generic words such as "New message", and the content appears when you open the app.</p>
-        <p><strong>How long it is kept:</strong> records are deleted at once when you turn push off for an account or remove it, or turn the app-wide switch off, when Apple or Google report the token dead, and after 60 days unused. There is no account, email or login for push. The relay's code is open source and you can run your own. Release builds refuse plain-http relays, so the wake-up secret only travels over https.</p>
-        <p>Push works through UnifiedPush on Android today (no Google code in the main download), Google's push in a separate Google edition, and Apple's VoIP push on iPhone once it is live. Of these, a call or a chat message waking an Android phone has been tested on a real phone with a real PBX; the UnifiedPush route has been tested on an emulator; and nothing has run on a real iPhone yet.</p>
+        <h3>Permissions</h3>
+        <ul>
+          <li><strong>Microphone</strong>, for calls.</li>
+          <li><strong>Camera</strong>, only to scan a setup QR code.</li>
+          <li><strong>Notifications</strong>, to show calls, messages, missed calls and voicemail.</li>
+          <li><strong>Bluetooth</strong> (Android), to route call audio to headsets and car kits.</li>
+        </ul>
+        <p>On iPhone, calls can appear in the Phone app's Recents through CallKit. This is a setting you can turn off.</p>
+
+        <h3>Text messages</h3>
+        <p>Texts are sent as SIP messages through your phone system. They are not end-to-end encrypted, and your phone system can read them.</p>
+
+        <h3>Deleting your data</h3>
+        <p>Removing an account in L1ne deletes its texts, call history and imported contacts, and its record on the push relay. Uninstalling L1ne removes everything it stored on the phone.</p>
+
+        <h2>The push relay</h2>
+        <p>Push wakes a sleeping phone for a call, message, voicemail or missed call. It is off for a new account until you switch it on, by hand or through a setup code from your phone system. The relay is used only for accounts that have push on.</p>
+        <h3>What it stores, per device</h3>
+        <ul>
+          <li>A random push ID.</li>
+          <li>The phone's push token, or its UnifiedPush address.</li>
+          <li>The platform (iPhone or Android).</li>
+          <li>A hash of the wake-up secret.</li>
+          <li>On iPhone, if you allow notifications, a second token for ordinary alerts.</li>
+          <li>The day the record was created and the day it was last used (the day only, no time).</li>
+        </ul>
+        <h3>What it never stores</h3>
+        <p>SIP logins, server addresses, extensions, phone numbers, names, contacts, call history or IP addresses. It keeps no request logs.</p>
+        <h3>What a wake-up contains</h3>
+        <p>A random ID and the type of event: call, message, voicemail or missed call. No caller, sender, text or number. If your phone system uses push keys, each extension has its own key worked out from a master key that never leaves the phone system, and the relay never sees any key or extension number.</p>
+        <h3>When the record is deleted</h3>
+        <p>When you turn push off for the account, when you remove the account, when Apple or Google report the token no longer works, or after 60 days unused.</p>
+        <h3>Where it runs</h3>
+        <p>The relay's address is not routed through a content delivery network or proxy, so no third party sits between your phone system, the relay and the push service.</p>
+        <p class="todo">TO CONFIRM: the server provider and its location; whether the web server's access log is off and what its error log can contain (it can hold IP addresses); whether the relay's database is backed up, and if so where and for how long.</p>
+
+        <h2>Third parties in the push path</h2>
+        <ul>
+          <li><strong>Apple's push service</strong> delivers wake-ups and alerts to iPhones.</li>
+          <li><strong>Google Firebase Cloud Messaging</strong> delivers wake-ups in the Google edition of the Android app only. That edition includes Google's Firebase library, which handles data under Google's own terms.</li>
+          <li><strong>The UnifiedPush server you choose</strong>, such as ntfy, delivers wake-ups for the main Android app, which contains no Google code.</li>
+        </ul>
+        <p>These services see that a push was sent to a device token and the random ID and event type inside it. They never see call or message content, because none is sent.</p>
 
         <h2>This website</h2>
-        <p>l1ne.livenet.host sets no cookies and runs no analytics or ad trackers. It is served by Cloudflare, which processes ordinary connection data, such as your IP address, in order to deliver the page and keep it secure. Links to GitHub and other sites are covered by those sites' policies.</p>
+        <p>l1ne.livenet.host sets no cookies and runs no scripts. It is served through Cloudflare, which processes connection data, such as IP addresses, to deliver the page and protect it.</p>
+        <p class="todo">TO CONFIRM: whether Cloudflare Web Analytics or any other analytics is switched on for the site in the Cloudflare dashboard.</p>
+
+        <h2>Your rights</h2>
+        <p>Because L1ne keeps your data on your phone, you can see, change and delete it in the app at any time.</p>
+        <p class="todo">TO CONFIRM: which law applies and which user rights to name (for example under the GDPR or the CCPA), and how someone can ask for a relay record to be removed without the app.</p>
 
         <h2>Children</h2>
         <p>L1ne has no accounts and collects no personal information from anyone, children included.</p>
 
         <h2>Changes</h2>
-        <p>If this policy changes we will update the date above. Because the app collects nothing, we expect changes to be rare. Push is new and parts of it are still being tried, and we will update this page if how it works changes.</p>
-
-        <h2>Contact</h2>
-        <p>Questions about privacy: <a href="mailto:livinglive234@gmail.com">livinglive234@gmail.com</a>.</p>
+        <p>If this policy changes, we will update the date at the top of this page.</p>
       </div>
     </section>
   </main>
