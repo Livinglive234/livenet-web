@@ -87,10 +87,10 @@
         <h3>What a wake-up contains</h3>
         <p>A random ID and the type of event: call, message, voicemail or missed call. No caller, sender, text or number. If your phone system uses push keys, each extension has its own key worked out from a master key that never leaves the phone system, and the relay never sees any key or extension number.</p>
         <h3>When the record is deleted</h3>
-        <p>When you turn push off for the account, when you remove the account, when Apple or Google report the token no longer works, or after 60 days unused.</p>
+        <p>When you turn push off for the account or remove the account; when Apple, Google or your UnifiedPush server reports that the token no longer works; otherwise 60 days after it was last used. Every wake-up counts as use. After you uninstall L1ne, Apple and Google report the token as gone the next time a wake-up is sent, though Apple can take a few days to do so. A UnifiedPush server may keep accepting wake-ups after the app is gone, in which case the record lasts until 60 days after the last one.</p>
         <h3>Where it runs</h3>
         <p>The relay's address is not routed through a content delivery network or proxy, so no third party sits between your phone system, the relay and the push service.</p>
-        <p>The relay is run by Livinglive234 on a virtual machine from Oracle Cloud Infrastructure in Phoenix, Arizona, USA. Oracle provides the hardware and network and does not have access to the relay's data as part of the service. The web server in front of the relay keeps no access log.</p>
+        <p>The relay is run by Livinglive234 on a virtual machine from Oracle Cloud Infrastructure in Phoenix, Arizona, USA. Oracle hosts the server; its standard monitoring collects server performance metrics, not the relay's data. The relay itself keeps no request log: it records only the kind of event (for example "wake" or "gone") with a timestamp, never an ID, token or address. The web server in front of it keeps no access log.</p>
         <p class="todo">TO CONFIRM: what the web server's error log can contain (it can hold IP addresses) and how long it is kept; whether the relay's database is backed up.</p>
 
         <h2>Third parties in the push path</h2>
