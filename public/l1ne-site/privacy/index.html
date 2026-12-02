@@ -40,13 +40,13 @@
         <h2>In short</h2>
         <ul>
           <li>L1ne has no account of its own, no analytics, no advertising, no crash reporting and no tracking. Its iOS privacy manifest declares no tracking and no collected data types.</li>
-          <li>The app talks only to servers you add yourself.</li>
+          <li>The app talks only to servers you add yourself, plus the push relay and a push service if you switch push on.</li>
           <li>If you switch push on for an account, a small relay keeps a few technical details so it can wake your phone. It never stores who you are or who you talk to.</li>
         </ul>
 
         <h2>The app</h2>
         <h3>Who it talks to</h3>
-        <p>Only the servers you add: your phone system (PBX) or SIP provider, any STUN or TURN server you configure, and any address you enter for contacts or setup (CardDAV, LDAP, a vCard link or a setup link). The people who run those servers can see what passes through them, such as who you call and who calls you, under their own policies. We do not see it.</p>
+        <p>Only the servers you add: your phone system (PBX) or SIP provider, any STUN or TURN server you configure, and any address you enter for contacts or setup (CardDAV, LDAP, a vCard link or a setup link). If you switch push on for an account, it also talks to the L1ne push relay and to a push service, described below. The people who run those servers can see what passes through them, such as who you call and who calls you, under their own policies. We do not see it.</p>
 
         <h3>What stays on your phone</h3>
         <ul>
