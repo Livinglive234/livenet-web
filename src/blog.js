@@ -34,13 +34,20 @@ export const getPost = async (env, slug) => (env.BETA_REQUESTS ? env.BETA_REQUES
 const safeUrl = (url) => /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(url);
 
 // Input is already HTML-escaped.
+// Bold and italic. Only ever run on text that has no HTML of ours in it yet (see inline()).
+const emphasis = (text) =>
+  text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+
 function inline(text) {
-  const codes = [];
-  text = text.replace(/`([^`\n]+)`/g, (_, code) => `\u0000${codes.push(code) - 1}\u0000`);
+  // Code spans and links are built first and parked behind placeholders, so that bold and italic are only
+  // applied to plain text and can never reach inside a link address or a code span.
+  const parked = [];
+  const park = (html) => `\u0000${parked.push(html) - 1}\u0000`;
+  text = text.replace(/`([^`\n]+)`/g, (_, code) => park(`<code>${code}</code>`));
   text = text.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_, label, url) =>
-    safeUrl(url) ? `<a href="${url}" rel="noopener">${label}</a>` : label);
-  text = text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-  return text.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+    safeUrl(url) ? park(`<a href="${url}" rel="noopener">${emphasis(label)}</a>`) : emphasis(label));
+  const restore = (html) => html.replace(/\u0000(\d+)\u0000/g, (_, i) => restore(parked[i]));
+  return restore(emphasis(text));
 }
 
 export function renderMarkdown(source) {

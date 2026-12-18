@@ -125,27 +125,73 @@ async function serveL1ne(request, env) {
   return env.ASSETS.fetch(new Request(target, request));
 }
 
+// ---- Security headers -------------------------------------------------------
+// Added to every response from this Worker (the admin dashboard sets its own, stricter policy and keeps it).
+// The page policy: scripts only from this site plus Cloudflare Turnstile (the /beta form), images from this site
+// and the panel's favicon, forms may post here or to the Authentik sign-in (a form response that redirects there
+// is checked against form-action), and nothing may frame these pages (clickjacking on /account).
+const PAGE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
+  "connect-src 'self'",
+  "img-src 'self' data: https://panel.livenet.host",
+  "style-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self' https://auth.livenet.host",
+  "frame-ancestors 'none'",
+].join("; ");
+// The /beta page loads the Turnstile widget, which cannot be tested against the live site from here, so it
+// enforces only the framing and base rules and reports (in the browser console) what the full policy would block.
+const BETA_ENFORCED_CSP = "frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+
+export function withSecurityHeaders(request, response) {
+  const secured = new Response(response.body, response); // copy, so the headers can be changed
+  const headers = secured.headers;
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  const type = headers.get("Content-Type") ?? "";
+  if (/^text\/html/i.test(type)) {
+    headers.set("X-Frame-Options", "DENY");
+    if (!headers.has("Content-Security-Policy")) {
+      const { pathname } = new URL(request.url);
+      if (pathname === "/beta" || pathname === "/beta/") {
+        headers.set("Content-Security-Policy", BETA_ENFORCED_CSP);
+        headers.set("Content-Security-Policy-Report-Only", PAGE_CSP);
+      } else {
+        headers.set("Content-Security-Policy", PAGE_CSP);
+      }
+    }
+  }
+  return secured;
+}
+
+async function route(request, env, ctx) {
+  const { pathname, hostname } = new URL(request.url);
+
+  if (hostname === L1NE_HOST) return serveL1ne(request, env);
+
+  if (pathname === "/api/beta") {
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+    return handleBeta(request, env);
+  }
+
+  if (pathname === "/api/comments" || pathname === "/api/comments/delete") return handleComments(request, env, ctx);
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return handleAdmin(request, env);
+
+  if (pathname === "/beta" || pathname === "/beta/") return handleAuth(request, env);
+
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) return handleBlog(request, env);
+
+  if (pathname.startsWith("/auth/") || pathname === "/account" || pathname.startsWith("/account/")) return handleAuth(request, env);
+
+  return env.ASSETS.fetch(request);
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname, hostname } = new URL(request.url);
-
-    if (hostname === L1NE_HOST) return serveL1ne(request, env);
-
-    if (pathname === "/api/beta") {
-      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-      return handleBeta(request, env);
-    }
-
-    if (pathname === "/api/comments" || pathname === "/api/comments/delete") return handleComments(request, env, ctx);
-
-    if (pathname === "/admin" || pathname.startsWith("/admin/")) return handleAdmin(request, env);
-
-    if (pathname === "/beta" || pathname === "/beta/") return handleAuth(request, env);
-
-    if (pathname === "/blog" || pathname.startsWith("/blog/")) return handleBlog(request, env);
-
-    if (pathname.startsWith("/auth/") || pathname === "/account" || pathname.startsWith("/account/")) return handleAuth(request, env);
-
-    return env.ASSETS.fetch(request);
+    return withSecurityHeaders(request, await route(request, env, ctx));
   },
 };
