@@ -97,6 +97,17 @@ export const safeNext = (value, fallback = "/") => {
   }
 };
 
+// A state-changing POST must carry an Origin header that matches this site. Browsers always send Origin on a
+// cross-site POST, so a missing or malformed one (including "null") is refused rather than waved through.
+const fromThisSite = (request, url) => {
+  try {
+    const origin = request.headers.get("Origin");
+    return Boolean(origin) && new URL(origin).host === url.host;
+  } catch {
+    return false;
+  }
+};
+
 // ---- Session ---------------------------------------------------------------
 
 // Only decides whether the header shows an "Admin" link. /admin itself is still locked by Cloudflare Access.
@@ -582,8 +593,7 @@ export async function handleAuth(request, env) {
 
   if (url.pathname === "/auth/logout" && request.method === "POST") {
     // Only accept a sign-out from our own pages.
-    const origin = request.headers.get("Origin");
-    if (!origin || new URL(origin).host !== url.host) return new Response("Forbidden.", { status: 403 });
+    if (!fromThisSite(request, url)) return new Response("Forbidden.", { status: 403 });
 
     const headers = new Headers({ "Cache-Control": "no-store", Location: "/" });
     headers.append("Set-Cookie", setCookie(SESSION_COOKIE, "", 0));
@@ -648,8 +658,7 @@ export async function handleAuth(request, env) {
   if (url.pathname === "/account/passkeys/remove" && request.method === "POST") {
     const session = await getSession(request, env);
     if (!session) return new Response(null, { status: 302, headers: { Location: "/auth/login?next=/account/passkeys", "Cache-Control": "no-store" } });
-    const origin = request.headers.get("Origin");
-    if (origin && new URL(origin).host !== url.host) return new Response("Forbidden.", { status: 403 });
+    if (!fromThisSite(request, url)) return new Response("Forbidden.", { status: 403 });
     const outcome = await removePasskey(env, session, String((await request.formData()).get("id") ?? ""));
     return new Response(null, { status: 303, headers: { Location: `/account/passkeys?passkey=${outcome === "removed" ? "removed" : "remove-failed"}`, "Cache-Control": "no-store" } });
   }
@@ -665,8 +674,7 @@ export async function handleAuth(request, env) {
     const session = await getSession(request, env);
     if (!session) return new Response(null, { status: 302, headers: { Location: "/auth/login?next=/account", "Cache-Control": "no-store" } });
     // Only from this site's own account page.
-    const origin = request.headers.get("Origin");
-    if (origin && new URL(origin).host !== url.host) return new Response("Forbidden.", { status: 403 });
+    if (!fromThisSite(request, url)) return new Response("Forbidden.", { status: 403 });
     const slug = String((await request.formData()).get("source") ?? "").toLowerCase();
     const outcome = socialSources(env).includes(slug) ? await unlinkSource(env, session, slug) : "failed";
     return new Response(null, { status: 303, headers: { Location: `/account/connections?link=${outcome === "unlinked" ? "unlinked" : "unlink-failed"}`, "Cache-Control": "no-store" } });
