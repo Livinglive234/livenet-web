@@ -213,3 +213,83 @@ entries:
       negate: false
       enabled: true
       timeout: 30
+
+  # ---- Ask for the current password first (username flow) -----------------------------------
+  # A stolen session cookie alone must not be enough to change how the account is secured. The password and email
+  # stages insist on a "pending user", which a flow opened from a link does not have, so a policy sets it to the
+  # signed-in person just before the stage runs (the same pattern as the Change password flow).
+  - model: authentik_policies_expression.expressionpolicy
+    id: username-reauth-pending-user-policy
+    identifiers:
+      name: livenet-change-username-pending-user
+    attrs:
+      expression: |
+        plan = request.context["flow_plan"]
+        plan.context["pending_user"] = request.user
+        return True
+
+  - model: authentik_stages_password.passwordstage
+    id: username-reauth-password
+    identifiers:
+      name: livenet-change-username-current-password
+    attrs:
+      backends:
+        - authentik.core.auth.InbuiltBackend
+      failed_attempts_before_cancel: 5
+
+  - model: authentik_flows.flowstagebinding
+    id: username-reauth-binding
+    identifiers: {order: 5, stage: !KeyOf username-reauth-password, target: !KeyOf username-flow}
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf username-reauth-binding
+      policy: !KeyOf username-reauth-pending-user-policy
+      order: 0
+    attrs:
+      negate: false
+      enabled: true
+      timeout: 30
+
+  # ---- Ask for the current password first (email flow) -----------------------------------
+  # A stolen session cookie alone must not be enough to change how the account is secured. The password and email
+  # stages insist on a "pending user", which a flow opened from a link does not have, so a policy sets it to the
+  # signed-in person just before the stage runs (the same pattern as the Change password flow).
+  - model: authentik_policies_expression.expressionpolicy
+    id: email-reauth-pending-user-policy
+    identifiers:
+      name: livenet-change-email-pending-user
+    attrs:
+      expression: |
+        plan = request.context["flow_plan"]
+        plan.context["pending_user"] = request.user
+        return True
+
+  - model: authentik_stages_password.passwordstage
+    id: email-reauth-password
+    identifiers:
+      name: livenet-change-email-current-password
+    attrs:
+      backends:
+        - authentik.core.auth.InbuiltBackend
+      failed_attempts_before_cancel: 5
+
+  - model: authentik_flows.flowstagebinding
+    id: email-reauth-binding
+    identifiers: {order: 5, stage: !KeyOf email-reauth-password, target: !KeyOf email-flow}
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf email-reauth-binding
+      policy: !KeyOf email-reauth-pending-user-policy
+      order: 0
+    attrs:
+      negate: false
+      enabled: true
+      timeout: 30

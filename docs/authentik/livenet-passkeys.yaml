@@ -53,6 +53,46 @@ entries:
       not_configured_action: skip
       webauthn_user_verification: required
 
+  # ---- Ask for the current password first (add-passkey flow) -----------------------------------
+  # A stolen session cookie alone must not be enough to change how the account is secured. The password and email
+  # stages insist on a "pending user", which a flow opened from a link does not have, so a policy sets it to the
+  # signed-in person just before the stage runs (the same pattern as the Change password flow).
+  - model: authentik_policies_expression.expressionpolicy
+    id: passkey-reauth-pending-user-policy
+    identifiers:
+      name: livenet-add-passkey-pending-user
+    attrs:
+      expression: |
+        plan = request.context["flow_plan"]
+        plan.context["pending_user"] = request.user
+        return True
+
+  - model: authentik_stages_password.passwordstage
+    id: passkey-reauth-password
+    identifiers:
+      name: livenet-add-passkey-current-password
+    attrs:
+      backends:
+        - authentik.core.auth.InbuiltBackend
+      failed_attempts_before_cancel: 5
+
+  - model: authentik_flows.flowstagebinding
+    id: passkey-reauth-binding
+    identifiers: {order: 5, stage: !KeyOf passkey-reauth-password, target: !KeyOf passkey-flow}
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf passkey-reauth-binding
+      policy: !KeyOf passkey-reauth-pending-user-policy
+      order: 0
+    attrs:
+      negate: false
+      enabled: true
+      timeout: 30
+
   # ---- A sign-in flow that uses only a passkey ---------------------------------
   - model: authentik_flows.flow
     id: passkey-signin-flow
