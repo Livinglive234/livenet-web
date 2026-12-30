@@ -143,6 +143,10 @@ The email uses Authentik's `email/password_reset.html` template and the email se
 
 Authentik's own `default-password-change` and `default-user-settings-flow` flows change a password, username or email with no current password and no email confirmation, and anyone signed in can open them by typing the address. Import `docs/authentik/livenet-lock-default-flows.yaml` the same way to deny them. The same blueprint also blocks Authentik's own passkey setup (`default-authenticator-webauthn-setup`), the social-sign-in enrollment flow (`default-source-enrollment`, so a Google, Discord or GitHub sign-in can't create a new account), the first-run `initial-setup` flow and `default-request`. Also turn off **Allow users to change email / username / name** in Authentik's admin Settings, so the user-settings flow can't be used either. The email-confirmed recovery flow (`default-recovery-flow`, "Forgot password?") is left alone.
 
+## Asking for the current password
+
+The Change username, Change email and Add a passkey flows each start by asking for the account's current password (a stage at order 5, using the same pending-user policy as Change password), so a stolen session cookie alone cannot change how an account is secured or add a way to sign back in. They need `livenet-account-changes.yaml` and `livenet-passkeys.yaml` imported again. Accounts that have no usable password cannot pass this step. Passkeys also now require user verification (a PIN or biometric), so a hardware key must have a PIN set before it can be added; passkeys registered earlier without verification may need to be removed and added again.
+
 ## Changing a name
 
 The Name card on `/account` has a **Change name** link to the `livenet-change-name` flow. Import `docs/authentik/livenet-change-name.yaml` the same way as the other blueprints. Names that look official (staff, admin, livenet and similar words) are refused, except for Authentik superusers, so you can still use any name yourself. To change the reserved words, edit the `reserved` list in the blueprint.
