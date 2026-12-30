@@ -43,7 +43,7 @@ async function passesTurnstile(data, request, env) {
   }
 }
 
-async function handleBeta(request, env) {
+async function handleBeta(request, env, ctx) {
   let data;
   try {
     data = await request.json();
@@ -91,14 +91,27 @@ async function handleBeta(request, env) {
   }
 
   if (env.DISCORD_WEBHOOK) {
-    await fetch(env.DISCORD_WEBHOOK, {
+    // The request is already saved, so a slow or failing Discord must not hold up or fail the visitor's response.
+    // With no KV namespace the webhook is the only record, so then its result matters and is awaited.
+    const notify = fetch(env.DISCORD_WEBHOOK, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         content: `**New beta request**\n**Name:** ${name}\n**Email:** ${email}\n**Use:** ${use}\n**Reason:** ${reason}`.slice(0, 1900),
         allowed_mentions: { parse: [] },
       }),
+      signal: AbortSignal.timeout(5000),
     });
+    if (env.BETA_REQUESTS) {
+      ctx.waitUntil(notify.catch((error) => console.error("beta webhook failed:", error?.name ?? "error")));
+    } else {
+      try {
+        const response = await notify;
+        if (!response.ok) throw new Error(`status ${response.status}`);
+      } catch {
+        return json({ error: "We couldn't record your request. Please try again later." }, 502);
+      }
+    }
   }
 
   return json({ ok: true });
@@ -174,7 +187,7 @@ async function route(request, env, ctx) {
 
   if (pathname === "/api/beta") {
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
-    return handleBeta(request, env);
+    return handleBeta(request, env, ctx);
   }
 
   if (pathname === "/api/comments" || pathname === "/api/comments/delete") return handleComments(request, env, ctx);
