@@ -11,8 +11,10 @@
 #   - sends the usual confirmation email, then signs the person in.
 #
 # After importing, bind your Captcha stage to this flow at order 5 (Flows > livenet-signup > Stage
-# Bindings), like on the default enrollment flow. The user-write, email and login stages are shared with
-# default-enrollment-flow, so changes to those apply to both.
+# Bindings), like on the default enrollment flow. The user-write and email stages are this flow's own and are
+# set here, so the safety of signup does not depend on how the shared default stages happen to be configured: a new
+# account is created INACTIVE and only becomes active when its email address is confirmed. The login stage is
+# shared with default-enrollment-flow.
 version: 1
 metadata:
   name: LiveNet - Signup
@@ -279,18 +281,33 @@ entries:
         - !KeyOf invite-breach-policy
         - !KeyOf invite-terms-policy
 
+  # The account is created inactive, and only the email confirmation below activates it. The panel links accounts
+  # by email address, so an unconfirmed signup with someone else's address must never be able to sign in.
+  - model: authentik_stages_user_write.userwritestage
+    id: invite-user-write
+    identifiers:
+      name: livenet-signup-user-write
+    attrs:
+      user_creation_mode: always_create
+      create_users_as_inactive: true
+      user_type: internal
+
+  - model: authentik_stages_email.emailstage
+    id: invite-email-verify
+    identifiers:
+      name: livenet-signup-email-verification
+    attrs:
+      use_global_settings: true
+      template: email/account_confirmation.html
+      subject: Confirm your LiveNet account
+      activate_user_on_success: true
+
   - model: authentik_flows.flowstagebinding
     identifiers: {order: 10, stage: !KeyOf invite-prompt, target: !KeyOf invite-flow}
   - model: authentik_flows.flowstagebinding
-    identifiers:
-      order: 20
-      stage: !Find [authentik_stages_user_write.userwritestage, [name, default-enrollment-user-write]]
-      target: !KeyOf invite-flow
+    identifiers: {order: 20, stage: !KeyOf invite-user-write, target: !KeyOf invite-flow}
   - model: authentik_flows.flowstagebinding
-    identifiers:
-      order: 30
-      stage: !Find [authentik_stages_email.emailstage, [name, default-enrollment-email-verification]]
-      target: !KeyOf invite-flow
+    identifiers: {order: 30, stage: !KeyOf invite-email-verify, target: !KeyOf invite-flow}
   - model: authentik_flows.flowstagebinding
     identifiers:
       order: 100

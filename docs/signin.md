@@ -209,7 +209,7 @@ People invited to a server (and old panel accounts being moved over) get an emai
 3. In the panel, go to Admin > Plugins > LiveNet Auth > Settings and set the signup link to `https://auth.livenet.host/if/flow/livenet-signup/`.
 4. Test with `https://auth.livenet.host/if/flow/livenet-signup/?email=you@example.com`: the Email field should already be filled in, and a different address should be refused.
 
-The flow shares its user-write, email-confirmation and login stages with `default-enrollment-flow`. If the address can't be read from the link (for example after an Authentik update changes how flows remember it), the Email field is simply empty, as it is today, and signup still works.
+The flow has its own user-write and email-confirmation stages (`livenet-signup-user-write` creates the account inactive, `livenet-signup-email-verification` activates it once the address is confirmed), so signup is safe whatever the shared default stages are set to. It shares only the login stage with `default-enrollment-flow`. To test it, sign up with an address you control and confirm that signing in before clicking the email link is refused. If the address can't be read from the link (for example after an Authentik update changes how flows remember it), the Email field is simply empty, as it is today, and signup still works.
 
 ## Breach-checked passwords, and locking the old signup flow
 
