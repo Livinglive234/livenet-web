@@ -26,7 +26,7 @@ entries:
     identifiers:
       name: livenet-add-passkey-setup
     attrs:
-      user_verification: preferred
+      user_verification: required
       resident_key_requirement: required
 
   - model: authentik_stages_redirect.redirectstage
@@ -51,7 +51,7 @@ entries:
       device_classes:
         - webauthn
       not_configured_action: skip
-      webauthn_user_verification: preferred
+      webauthn_user_verification: required
 
   # ---- A sign-in flow that uses only a passkey ---------------------------------
   - model: authentik_flows.flow
@@ -72,7 +72,7 @@ entries:
       device_classes:
         - webauthn
       not_configured_action: deny
-      webauthn_user_verification: preferred
+      webauthn_user_verification: required
 
   - model: authentik_flows.flowstagebinding
     identifiers: {order: 10, stage: !KeyOf passkey-signin-validate, target: !KeyOf passkey-signin-flow}

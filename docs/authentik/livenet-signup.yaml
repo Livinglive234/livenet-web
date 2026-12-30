@@ -40,6 +40,14 @@ entries:
         if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{1,30}[a-z0-9]", username):
             ak_message("Usernames are 3 to 32 characters: lowercase letters, numbers, dots, dashes and underscores. They must start and end with a letter or number.")
             return False
+        # Names that look official or like staff accounts are refused. Dots, dashes and underscores split a name into
+        # words, so "admin", "admin-bob" and "ad.min" are all caught; people who run LiveNet can be renamed by hand.
+        reserved = {"admin", "administrator", "staff", "mod", "moderator", "livenet", "support", "owner", "system", "root", "official", "team"}
+        words = set(re.findall(r"[a-z0-9]+", username.lower()))
+        squashed = re.sub(r"[^a-z0-9]", "", username.lower())
+        if words & reserved or squashed in reserved:
+            ak_message("That username looks like an official LiveNet name. Please pick another.")
+            return False
         return True
 
   - model: authentik_policies_expression.expressionpolicy
