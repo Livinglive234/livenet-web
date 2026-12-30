@@ -28,7 +28,7 @@ const LINKS = [
 ];
 
 import { POST_PREFIX, esc, getPost, listPosts, slugify, validSlug } from "./blog.js";
-import { COMMENT_PREFIX } from "./comments.js";
+import { COMMENT_PREFIX, forgetThread } from "./comments.js";
 
 const STATUSES = ["pending", "approved", "rejected"];
 
@@ -263,7 +263,10 @@ export async function handleAdmin(request, env) {
 
     if (path === "/admin/comments/delete") {
       const key = String(form.get("key") ?? "");
-      if (env.BETA_REQUESTS && /^comment:[a-z0-9-]{1,80}:\S{1,60}$/.test(key)) await env.BETA_REQUESTS.delete(key);
+      if (env.BETA_REQUESTS && /^comment:[a-z0-9-]{1,80}:\S{1,60}$/.test(key)) {
+        await env.BETA_REQUESTS.delete(key);
+        await forgetThread(url.host, key.slice(COMMENT_PREFIX.length).split(":")[0]);
+      }
       return redirect("/admin#comments");
     }
 

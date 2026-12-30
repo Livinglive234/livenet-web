@@ -16,6 +16,19 @@ const COOLDOWN_SECONDS = 60;
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+// Reading a thread costs one KV read per comment, and anyone can load it, so the shared part of the answer is
+// kept for 30 seconds in the data centre's cache. Who is asking ("mine", "me") is worked out fresh on every request.
+// Adding or deleting a comment drops the cached copy here at once; other data centres catch up within 30 seconds.
+const CACHE_SECONDS = 30;
+const threadCacheKey = (host, slug) => new Request(`https://${host}/__cache/comments/${slug}`);
+export const forgetThread = async (host, slug) => {
+  try {
+    await globalThis.caches?.default?.delete(threadCacheKey(host, slug));
+  } catch {
+    // the cache is only an optimisation
+  }
+};
+
 const clean = (text) => String(text ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
 
 export async function handleComments(request, env, ctx) {
@@ -28,14 +41,32 @@ export async function handleComments(request, env, ctx) {
     const slug = url.searchParams.get("slug") ?? "";
     if (!validSlug(slug)) return json({ error: "Unknown post." }, 404);
 
-    const { keys } = await env.BETA_REQUESTS.list({ prefix: `${COMMENT_PREFIX}${slug}:`, limit: 500 });
-    const stored = (await Promise.all(keys.map((k) => env.BETA_REQUESTS.get(k.name, "json")))).filter(Boolean);
-    const comments = stored.map((c) => ({
-      id: c.id, user: c.user, name: c.name, body: c.body, created: c.created,
-      mine: Boolean(session && c.sub === session.sub),
-    }));
-    const post = await getPost(env, slug);
-    return json({ comments, closed: Boolean(post?.commentsOff), me: session ? { user: session.username, name: session.name || session.username } : null });
+    const cache = globalThis.caches?.default;
+    const cacheKey = threadCacheKey(url.host, slug);
+    let thread = null;
+    try {
+      const hit = cache && (await cache.match(cacheKey));
+      if (hit) thread = await hit.json();
+    } catch {
+      thread = null;
+    }
+    if (!thread) {
+      const { keys } = await env.BETA_REQUESTS.list({ prefix: `${COMMENT_PREFIX}${slug}:`, limit: 500 });
+      const stored = (await Promise.all(keys.map((k) => env.BETA_REQUESTS.get(k.name, "json")))).filter(Boolean);
+      const post = await getPost(env, slug);
+      thread = {
+        comments: stored.map((c) => ({ id: c.id, user: c.user, name: c.name, body: c.body, created: c.created, sub: c.sub })),
+        closed: Boolean(post?.commentsOff),
+      };
+      if (cache) {
+        const put = cache.put(cacheKey, new Response(JSON.stringify(thread), { headers: { "Content-Type": "application/json", "Cache-Control": `max-age=${CACHE_SECONDS}` } })).catch(() => {});
+        if (ctx?.waitUntil) ctx.waitUntil(put);
+        else await put;
+      }
+    }
+    // The author's account ID stays inside the worker: it is only compared with the signed-in person's.
+    const comments = thread.comments.map(({ sub, ...c }) => ({ ...c, mine: Boolean(session && sub === session.sub) }));
+    return json({ comments, closed: thread.closed, me: session ? { user: session.username, name: session.name || session.username } : null });
   }
 
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -61,6 +92,7 @@ export async function handleComments(request, env, ctx) {
     const comment = await env.BETA_REQUESTS.get(key, "json");
     if (!comment || comment.sub !== session.sub) return json({ error: "You can only delete your own comments." }, 403);
     await env.BETA_REQUESTS.delete(key);
+    await forgetThread(url.host, slug);
     return json({ ok: true });
   }
 
@@ -88,6 +120,7 @@ export async function handleComments(request, env, ctx) {
     JSON.stringify({ id, slug, sub: session.sub, user, name, body, created }),
     { metadata: { u: user, n: name.slice(0, 40), c: created, s: body.slice(0, 120) } },
   );
+  await forgetThread(url.host, slug);
 
   // A ping in Discord for each new comment. DISCORD_COMMENTS_WEBHOOK, or the beta requests' DISCORD_WEBHOOK if
   // that is not set. A failure here never stops the comment from being saved.
