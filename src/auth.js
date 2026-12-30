@@ -82,8 +82,20 @@ const readCookie = (request, name) => {
 };
 const setCookie = (name, value, maxAge) => `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 
-// Only same-site paths, never another site (blocks open redirects).
-const safeNext = (value, fallback = "/") => (typeof value === "string" && /^\/(?!\/)[^\\\r\n]*$/.test(value) ? value : fallback);
+// Only same-site paths, never another site (blocks open redirects). Whitespace and control characters are refused
+// outright: browsers strip tabs and newlines from a Location header, so "/<tab>/evil.example" would become
+// "//evil.example". The result is rebuilt from the parsed URL, so what is returned is always a plain path.
+export const safeNext = (value, fallback = "/") => {
+  if (typeof value !== "string" || /[\x00-\x20\x7f\\]/.test(value) || !value.startsWith("/") || value.startsWith("//")) return fallback;
+  try {
+    const url = new URL(value, "https://livenet.host");
+    const path = url.pathname + url.search + url.hash;
+    // Dot segments can collapse into "//": "/..//evil.example" parses to the path "//evil.example".
+    return url.origin === "https://livenet.host" && !path.startsWith("//") ? path : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 // ---- Session ---------------------------------------------------------------
 
