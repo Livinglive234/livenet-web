@@ -422,10 +422,10 @@ function betaPage(session) {
 <label>Intended use
 <select name="use" required>
 <option value="">Choose one…</option>
-<option>Minecraft network (playing)</option>
-<option>Game server hosting</option>
-<option>Both</option>
-<option>Other</option>
+<option value="playing">Minecraft network (playing)</option>
+<option value="hosting">Game server hosting</option>
+<option value="both">Both</option>
+<option value="other">Other</option>
 </select>
 </label>
 <label>Background or reason for request <small>Your experience, what you'd run or play, or why you want in.</small>

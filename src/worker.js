@@ -43,7 +43,22 @@ async function passesTurnstile(data, request, env) {
   }
 }
 
+// The "Intended use" choices. The form sends the fixed key (the visible text is translated by browsers such as
+// Chrome, which used to change what was sent); the English label is what gets saved and shown in /admin.
+const USES = {
+  playing: "Minecraft network (playing)",
+  hosting: "Game server hosting",
+  both: "Both",
+  other: "Other",
+};
+
 async function handleBeta(request, env, ctx) {
+  // Only signed-in people can ask for access, and the email is always the account's, whatever the form sent.
+  // This comes first, so that nothing else (not even the honeypot's fake success) is answered to a signed-out post.
+  const session = await getSession(request, env);
+  if (!session) return json({ error: "Please sign in to request beta access." }, 401);
+  if (!session.email) return json({ error: "Your account has no email address, so we can't take a request." }, 400);
+
   let data;
   try {
     data = await request.json();
@@ -54,22 +69,19 @@ async function handleBeta(request, env, ctx) {
   // Honeypot: bots fill this in. Pretend it worked.
   if (data.website) return json({ ok: true });
 
-  // Only signed-in people can ask for access, and the email is always the account's, whatever
-  // the form sent. (The page shows it as read-only, but that is only a convenience.)
-  const session = await getSession(request, env);
-  if (!session) return json({ error: "Please sign in to request beta access." }, 401);
-  if (!session.email) return json({ error: "Your account has no email address, so we can't take a request." }, 400);
-
-  // Turnstile gate. Runs before anything else and fails closed.
+  // Turnstile gate. Fails closed.
   if (!(await passesTurnstile(data, request, env))) {
     return json({ error: "Verification failed. Please reload the page and try again." }, 400);
   }
 
   const name = String(data.name ?? "").trim().slice(0, 100);
   const email = String(session.email).trim().slice(0, 200);
-  const use = String(data.use ?? "").trim().slice(0, 100);
+  const use = typeof data.use === "string" && Object.hasOwn(USES, data.use) ? USES[data.use] : "";
   const reason = String(data.reason ?? "").trim().slice(0, 2000);
 
+  if (typeof data.use === "string" && data.use !== "" && !use) {
+    return json({ error: "Please choose one of the options for Intended use." }, 400);
+  }
   if (!name || !email || !use || !reason) {
     return json({ error: "Please fill in every field." }, 400);
   }
